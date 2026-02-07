@@ -32,14 +32,13 @@ export default defineConfig({
     solidJs(),
     starlight({
       title: "OpenCode",
-      favicon: "/favicon-v3.svg",
+      favicon: "/logo.png",
       head: [
         {
           tag: "link",
           attrs: {
             rel: "icon",
-            href: "/favicon-v3.ico",
-            sizes: "32x32",
+            href: "/logo.png",
           },
         },
         {
@@ -47,16 +46,14 @@ export default defineConfig({
           attrs: {
             rel: "icon",
             type: "image/png",
-            href: "/favicon-96x96-v3.png",
-            sizes: "96x96",
+            href: "/logo.png",
           },
         },
         {
           tag: "link",
           attrs: {
             rel: "apple-touch-icon",
-            href: "/apple-touch-icon-v3.png",
-            sizes: "180x180",
+            href: "/logo.png",
           },
         },
       ],
@@ -74,8 +71,8 @@ export default defineConfig({
       },
       customCss: ["./src/styles/custom.css"],
       logo: {
-        light: "./src/assets/logo-light.svg",
-        dark: "./src/assets/logo-dark.svg",
+        light: "./src/assets/logo.png",
+        dark: "./src/assets/logo.png",
         replacesTitle: true,
       },
       sidebar: [

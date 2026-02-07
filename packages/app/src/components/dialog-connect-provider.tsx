@@ -11,7 +11,7 @@ import { Spinner } from "@opencode-ai/ui/spinner"
 import { TextField } from "@opencode-ai/ui/text-field"
 import { showToast } from "@opencode-ai/ui/toast"
 import { iife } from "@opencode-ai/util/iife"
-import { createMemo, Match, onCleanup, onMount, Switch } from "solid-js"
+import { createMemo, For, Match, onCleanup, onMount, Show, Switch } from "solid-js"
 import { createStore, produce } from "solid-js/store"
 import { Link } from "@/components/link"
 import { useLanguage } from "@/context/language"
@@ -234,15 +234,99 @@ export function DialogConnectProvider(props: { provider: string }) {
             </Match>
             <Match when={method()?.type === "api"}>
               {iife(() => {
-                const [formStore, setFormStore] = createStore({
-                  value: "",
-                  error: undefined as string | undefined,
-                })
+                    const [formStore, setFormStore] = createStore({
+                      key: "",
+                      error: undefined as string | undefined,
+                      models: [{ id: "", name: "" }],
+                      fetched: [] as { id: string; name?: string }[],
+                      loading: false,
+                    })
 
-                async function handleSubmit(e: SubmitEvent) {
-                  e.preventDefault()
+                    const addModel = () => {
+                      setFormStore(
+                        "models",
+                    produce((draft) => {
+                      draft.push({ id: "", name: "" })
+                    }),
+                  )
+                }
 
-                  const form = e.currentTarget as HTMLFormElement
+                    const removeModel = (index: number) => {
+                      if (formStore.models.length <= 1) return
+                      setFormStore(
+                        "models",
+                    produce((draft) => {
+                      draft.splice(index, 1)
+                    }),
+                      )
+                    }
+
+                    const pick = (item: { id: string; name?: string }) => {
+                      const id = item.id.trim()
+                      if (!id) return
+                      const exists = formStore.models.some((model) => model.id.trim() === id)
+                      if (exists) return
+                      setFormStore(
+                        "models",
+                        produce((draft) => {
+                          draft.push({ id, name: item.name ?? "" })
+                        }),
+                      )
+                    }
+
+                    const load = async () => {
+                      const key = formStore.key.trim()
+                      if (!key) {
+                        setFormStore("error", language.t("provider.connect.apiKey.required"))
+                        return
+                      }
+                      if (formStore.loading) return
+                      setFormStore("loading", true)
+
+                      const api = "https://api.unieai.com/v1"
+                      const done = () => setFormStore("loading", false)
+                      const call = async (path: string) => {
+                        const res = await fetch(`${api}${path}`, {
+                          headers: {
+                            Authorization: `Bearer ${key}`,
+                          },
+                        }).catch(() => undefined)
+                        if (!res) return { ok: false, data: undefined, status: 0 }
+                        const data = await res.json().catch(() => undefined)
+                        return { ok: res.ok, data, status: res.status }
+                      }
+
+                      const results = await Promise.all([call("/models"), call("/model")])
+                      const hit = results.find((item) => item.ok && item.data)
+                      const data = hit?.data
+                      const items = Array.isArray(data?.data)
+                        ? data.data
+                        : Array.isArray(data?.models)
+                          ? data.models
+                          : []
+                      const list = items
+                        .map((item) => {
+                          const id = typeof item?.id === "string" ? item.id : ""
+                          const name = typeof item?.name === "string" ? item.name : ""
+                          return { id, name }
+                        })
+                        .filter((item) => !!item.id)
+
+                      if (!list.length) {
+                        done()
+                        const hint = hit?.status ? `HTTP ${hit.status}` : language.t("dialog.model.empty")
+                        showToast({ title: language.t("common.requestFailed"), description: hint })
+                        return
+                      }
+
+                      setFormStore("fetched", list)
+                      done()
+                    }
+
+                    async function handleSubmit(e: SubmitEvent) {
+                      e.preventDefault()
+
+                      const form = e.currentTarget as HTMLFormElement
                   const formData = new FormData(form)
                   const apiKey = formData.get("apiKey") as string
 
@@ -259,16 +343,51 @@ export function DialogConnectProvider(props: { provider: string }) {
                       key: apiKey,
                     },
                   })
+                  if (provider().id === "unieai") {
+                    const models = formStore.models
+                      .map((item) => ({
+                        id: item.id.trim(),
+                        name: item.name.trim(),
+                      }))
+                      .filter((item) => !!item.id)
+                    const ids = new Set<string>()
+                    const list = Object.fromEntries(
+                      models
+                        .filter((item) => {
+                          if (ids.has(item.id)) return false
+                          ids.add(item.id)
+                          return true
+                        })
+                        .map((item) => [item.id, { name: item.name || item.id }]),
+                    )
+                    const disabled = globalSync.data.config.disabled_providers ?? []
+                    const nextDisabled = disabled.filter((id) => id !== "unieai")
+                    await globalSync.updateConfig({
+                      ...(Object.keys(list).length ? { provider: { unieai: { models: list } } } : {}),
+                      disabled_providers: nextDisabled,
+                    })
+                  }
                   await complete()
                 }
 
                 return (
                   <div class="flex flex-col gap-6">
                     <Switch>
+                      <Match when={provider().id === "unieai"}>
+                        <div class="flex flex-col gap-4">
+                          <div class="text-14-regular text-text-base">
+                            {language.t("provider.connect.unieaiStudio.visit.prefix")}
+                            <Link href="https://studio.unieai.com" tabIndex={-1}>
+                              {language.t("provider.connect.unieaiStudio.visit.link")}
+                            </Link>
+                            {language.t("provider.connect.unieaiStudio.visit.suffix")}
+                          </div>
+                        </div>
+                      </Match>
                       <Match when={provider().id === "opencode"}>
                         <div class="flex flex-col gap-4">
                           <div class="text-14-regular text-text-base">
-                            {language.t("provider.connect.opencodeZen.line1")}
+                            {language.t("provider.connect.opencodeZen.line1", { brand: "OpenCode" })}
                           </div>
                           <div class="text-14-regular text-text-base">
                             {language.t("provider.connect.opencodeZen.line2")}
@@ -276,7 +395,7 @@ export function DialogConnectProvider(props: { provider: string }) {
                           <div class="text-14-regular text-text-base">
                             {language.t("provider.connect.opencodeZen.visit.prefix")}
                             <Link href="https://opencode.ai/zen" tabIndex={-1}>
-                              {language.t("provider.connect.opencodeZen.visit.link")}
+                              opencode.ai/zen
                             </Link>
                             {language.t("provider.connect.opencodeZen.visit.suffix")}
                           </div>
@@ -295,11 +414,87 @@ export function DialogConnectProvider(props: { provider: string }) {
                         label={language.t("provider.connect.apiKey.label", { provider: provider().name })}
                         placeholder={language.t("provider.connect.apiKey.placeholder")}
                         name="apiKey"
-                        value={formStore.value}
-                        onChange={setFormStore.bind(null, "value")}
+                        value={formStore.key}
+                        onChange={setFormStore.bind(null, "key")}
                         validationState={formStore.error ? "invalid" : undefined}
                         error={formStore.error}
                       />
+                      <Show when={provider().id === "unieai"}>
+                        <div class="w-full flex flex-col gap-3">
+                          <div class="flex items-center justify-between gap-2">
+                            <label class="text-12-medium text-text-weak">
+                              {language.t("provider.custom.models.label")}
+                            </label>
+                            <Button
+                              type="button"
+                              size="small"
+                              variant="ghost"
+                              disabled={!formStore.key.trim() || formStore.loading}
+                              onClick={load}
+                            >
+                              {formStore.loading
+                                ? language.t("common.loading")
+                                : language.t("provider.connect.unieaiModels.fetch")}
+                            </Button>
+                          </div>
+                          <Show when={formStore.fetched.length > 0}>
+                            <div class="flex flex-col gap-2">
+                              <div class="text-12-medium text-text-weak">
+                                {language.t("provider.connect.unieaiModels.available")}
+                              </div>
+                              <List
+                                search={{ placeholder: language.t("common.search.placeholder") }}
+                                activeIcon="plus-small"
+                                key={(item) => item.id}
+                                items={() => formStore.fetched}
+                                filterKeys={["id", "name"]}
+                                onSelect={(item) => {
+                                  if (!item) return
+                                  pick(item)
+                                }}
+                              >
+                                {(item) => (
+                                  <div class="px-1.25 w-full flex items-center gap-x-3">
+                                    <span>{item.id}</span>
+                                    <Show when={item.name}>
+                                      <span class="text-14-regular text-text-weak">{item.name}</span>
+                                    </Show>
+                                  </div>
+                                )}
+                              </List>
+                            </div>
+                          </Show>
+                          <For each={formStore.models}>
+                            {(model, index) => (
+                              <div class="flex items-end gap-3">
+                                <TextField
+                                  label={language.t("provider.custom.models.id.label")}
+                                  placeholder={language.t("provider.custom.models.id.placeholder")}
+                                  value={model.id}
+                                  onChange={(value) => setFormStore("models", index(), "id", value)}
+                                />
+                                <TextField
+                                  label={language.t("provider.custom.models.name.label")}
+                                  placeholder={language.t("provider.custom.models.name.placeholder")}
+                                  value={model.name}
+                                  onChange={(value) => setFormStore("models", index(), "name", value)}
+                                />
+                                <IconButton
+                                  type="button"
+                                  icon="trash"
+                                  variant="ghost"
+                                  disabled={formStore.models.length <= 1}
+                                  aria-label={language.t("provider.custom.models.remove")}
+                                  onClick={() => removeModel(index())}
+                                />
+                              </div>
+                            )}
+                          </For>
+                          <Button type="button" variant="ghost" size="small" onClick={addModel}>
+                            {language.t("provider.custom.models.add")}
+                          </Button>
+                        </div>
+                      </Show>
                       <Button class="w-auto" type="submit" size="large" variant="primary">
                         {language.t("common.submit")}
                       </Button>

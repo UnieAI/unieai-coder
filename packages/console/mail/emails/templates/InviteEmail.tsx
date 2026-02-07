@@ -44,7 +44,7 @@ export const InviteEmail = ({
             <Row>
               <Column>
                 <A href={`${CONSOLE_URL}zen`}>
-                  <Img height="32" alt="OpenCode Logo" src={`${assetsUrl}/logo.png`} />
+                  <Img height="32" alt="UnieAI Agent Logo" src={`${assetsUrl}/logo.png`} />
                 </A>
               </Column>
             </Row>

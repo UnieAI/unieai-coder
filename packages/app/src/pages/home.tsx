@@ -61,8 +61,12 @@ export default function Home() {
   }
 
   return (
-    <div class="mx-auto mt-55 w-full md:w-auto px-4">
-      <Logo class="md:w-xl opacity-12" />
+    <div class="mx-auto mt-10 xl:mt-55 w-full md:w-auto px-4">
+      <div class="flex w-full mb-16 items-center justify-center space-x-5">
+        <Logo class="size-20 " />
+        <h1 class="text-[60px] font-medium leading-[1.2] tracking-tight text-text-strong">UnieAI Agent</h1>
+      </div>
+      <h1 class="text-[14px] ml-3 font-medium leading-[1.2] tracking-tight">Device</h1>
       <Button
         size="large"
         variant="ghost"
@@ -109,7 +113,7 @@ export default function Home() {
         </Match>
         <Match when={true}>
           <div class="mt-30 mx-auto flex flex-col items-center gap-3">
-            <Icon name="folder-add-left" size="large" />
+            {/* <Icon name="folder-add-left" size="small" /> */}
             <div class="flex flex-col gap-1 items-center justify-center">
               <div class="text-14-medium text-text-strong">{language.t("home.empty.title")}</div>
               <div class="text-12-regular text-text-weak">{language.t("home.empty.description")}</div>

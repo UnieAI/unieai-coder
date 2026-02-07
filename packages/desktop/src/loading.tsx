@@ -12,7 +12,7 @@ import { Switch } from "solid-js"
 const root = document.getElementById("root")!
 
 render(() => {
-  let splash!: SVGSVGElement
+  let splash!: HTMLImageElement
   const [state, setState] = createSignal<InitStep | null>(null)
 
   const channel = new Channel<InitStep>()

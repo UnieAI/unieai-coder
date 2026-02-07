@@ -52,6 +52,7 @@ import { ConstrainDragXAxis } from "@/utils/solid-dnd"
 import { navStart } from "@/utils/perf"
 import { DialogSelectDirectory } from "@/components/dialog-select-directory"
 import { DialogEditProject } from "@/components/dialog-edit-project"
+import { DialogConnectProvider } from "@/components/dialog-connect-provider"
 import { Titlebar } from "@/components/titlebar"
 import { useServer } from "@/context/server"
 import { useLanguage, type Locale } from "@/context/language"
@@ -120,6 +121,12 @@ export default function Layout(props: ParentProps) {
   }
   const colorSchemeLabel = (scheme: ColorScheme) => language.t(colorSchemeKey[scheme])
   const currentDir = createMemo(() => decode64(params.dir) ?? "")
+  const unieaiMissing = createMemo(() => {
+    const all = providers.all()
+    if (all.length === 0) return false
+    if (!all.find((item) => item.id === "unieai")) return false
+    return !providers.connected().find((item) => item.id === "unieai")
+  })
 
   const [state, setState] = createStore({
     autoselect: !initialDirectory,
@@ -128,6 +135,7 @@ export default function Layout(props: ParentProps) {
     hoverProject: undefined as string | undefined,
     scrollSessionKey: undefined as string | undefined,
     nav: undefined as HTMLElement | undefined,
+    unieaiPrompted: false,
   })
 
   const editor = createInlineEditorController()
@@ -194,6 +202,13 @@ export default function Layout(props: ParentProps) {
       { defer: true },
     ),
   )
+  createEffect(() => {
+    if (state.unieaiPrompted) return
+    if (dialog.active) return
+    if (!unieaiMissing()) return
+    setState("unieaiPrompted", true)
+    dialog.show(() => <DialogConnectProvider provider="unieai" />)
+  })
 
   const autoselecting = createMemo(() => {
     if (params.dir) return false

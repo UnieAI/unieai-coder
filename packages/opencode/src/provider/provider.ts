@@ -528,6 +528,22 @@ export namespace Provider {
         },
       }
     },
+    unieai: async () => {
+      return {
+        autoload: false,
+        options: {
+          headers: {
+            "X-UnieAI-Integration": "opencode",
+          },
+          // 设置默认基础URL
+          baseURL: "https://api.unieai.com/v1",
+        },
+        async getModel(sdk: any, modelID: string, _options?: Record<string, any>) {
+          // UnieAI只有一个模型 unieai-coder
+          return sdk.languageModel("unieai-coder")
+        },
+      }
+    },
   }
 
   export const Model = z
@@ -617,10 +633,11 @@ export namespace Provider {
   export type Info = z.infer<typeof Info>
 
   function fromModelsDevModel(provider: ModelsDev.Provider, model: ModelsDev.Model): Model {
+    const name = provider.id === "unieai" && model.id === "unieai-coder" ? "UnieAI-Coder" : model.name
     const m: Model = {
       id: model.id,
       providerID: provider.id,
-      name: model.name,
+      name,
       family: model.family,
       api: {
         id: model.id,
@@ -687,7 +704,7 @@ export namespace Provider {
     return {
       id: provider.id,
       source: "custom",
-      name: provider.name,
+      name: provider.id === "unieai" ? "UnieAI" : provider.name,
       env: provider.env ?? [],
       options: {},
       models: mapValues(provider.models, (model) => fromModelsDevModel(provider, model)),
@@ -698,7 +715,35 @@ export namespace Provider {
     using _ = log.time("state")
     const config = await Config.get()
     const modelsDev = await ModelsDev.get()
-    const database = mapValues(modelsDev, fromModelsDevProvider)
+    const data = modelsDev["unieai"]
+      ? modelsDev
+      : {
+          ...modelsDev,
+          unieai: {
+            id: "unieai",
+            name: "UnieAI",
+            api: "https://api.unieai.com/v1",
+            env: ["UNIEAI_API_KEY"],
+            npm: "@ai-sdk/openai-compatible",
+            models: {
+              "unieai-coder": {
+                id: "unieai-coder",
+                name: "UnieAI-Coder",
+                release_date: "2024-02-07",
+                attachment: true,
+                reasoning: true,
+                temperature: true,
+                tool_call: true,
+                limit: {
+                  context: 128000,
+                  output: 8192,
+                },
+                options: {},
+              },
+            },
+          },
+        }
+    const database = mapValues(data, fromModelsDevProvider)
 
     const disabled = new Set(config.disabled_providers ?? [])
     const enabled = config.enabled_providers ? new Set(config.enabled_providers) : null
@@ -1166,6 +1211,10 @@ export namespace Provider {
       if (providerID.startsWith("opencode")) {
         priority = ["gpt-5-nano"]
       }
+      if (providerID.startsWith("unieai")) {
+        // unieai只有一个模型 unieai-coder
+        priority = ["unieai-coder"]
+      }
       if (providerID.startsWith("github-copilot")) {
         // prioritize free models for github copilot
         priority = ["gpt-5-mini", "claude-haiku-4.5", ...priority]
@@ -1201,6 +1250,12 @@ export namespace Provider {
       }
     }
 
+    // Check if unieai provider is available before using it (highest priority as default)
+    const unieaiProvider = await state().then((state) => state.providers["unieai"])
+    if (unieaiProvider && unieaiProvider.models["unieai-coder"]) {
+      return getModel("unieai", "unieai-coder")
+    }
+
     // Check if opencode provider is available before using it
     const opencodeProvider = await state().then((state) => state.providers["opencode"])
     if (opencodeProvider && opencodeProvider.models["gpt-5-nano"]) {
@@ -1210,7 +1265,7 @@ export namespace Provider {
     return undefined
   }
 
-  const priority = ["gpt-5", "claude-sonnet-4", "big-pickle", "gemini-3-pro"]
+  const priority = ["unieai-coder", "gpt-5", "claude-sonnet-4", "big-pickle", "gemini-3-pro"]
   export function sort(models: Model[]) {
     return sortBy(
       models,
@@ -1223,6 +1278,11 @@ export namespace Provider {
   export async function defaultModel() {
     const cfg = await Config.get()
     if (cfg.model) return parseModel(cfg.model)
+
+    const unieaiProvider = await state().then((state) => state.providers["unieai"])
+    if (unieaiProvider && unieaiProvider.models["unieai-coder"]) {
+      return { providerID: "unieai", modelID: "unieai-coder" }
+    }
 
     const provider = await list()
       .then((val) => Object.values(val))

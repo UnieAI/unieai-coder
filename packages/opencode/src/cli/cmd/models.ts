@@ -60,11 +60,15 @@ export const ModelsCommand = cmd({
           return
         }
 
+        const order = ["unieai", "opencode"]
+        const rank = (id: string) => {
+          const index = order.findIndex((item) => id.startsWith(item))
+          return index === -1 ? order.length : index
+        }
         const providerIDs = Object.keys(providers).sort((a, b) => {
-          const aIsOpencode = a.startsWith("opencode")
-          const bIsOpencode = b.startsWith("opencode")
-          if (aIsOpencode && !bIsOpencode) return -1
-          if (!aIsOpencode && bIsOpencode) return 1
+          const aRank = rank(a)
+          const bRank = rank(b)
+          if (aRank !== bRank) return aRank - bRank
           return a.localeCompare(b)
         })
 

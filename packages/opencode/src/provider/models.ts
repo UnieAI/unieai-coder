@@ -100,7 +100,34 @@ export namespace ModelsDev {
 
   export async function get() {
     const result = await Data()
-    return result as Record<string, Provider>
+    const data = result as Record<string, Provider>
+    if (data["unieai"]) return data
+    return {
+      ...data,
+      unieai: {
+        id: "unieai",
+        name: "UnieAI",
+        api: "https://api.unieai.com/v1",
+        env: ["UNIEAI_API_KEY"],
+        npm: "@ai-sdk/openai-compatible",
+        models: {
+          "unieai-coder": {
+            id: "unieai-coder",
+            name: "UnieAI-Coder",
+            release_date: "2024-02-07",
+            attachment: true,
+            reasoning: true,
+            temperature: true,
+            tool_call: true,
+            limit: {
+              context: 128000,
+              output: 8192,
+            },
+            options: {},
+          },
+        },
+      },
+    }
   }
 
   export async function refresh() {

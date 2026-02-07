@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "OpenCode Dev",
-  "identifier": "ai.opencode.desktop.dev",
-  "mainBinaryName": "OpenCode",
+  "productName": "UnieAI Agent",
+  "identifier": "ai.unieai.agent.dev",
+  "mainBinaryName": "unieai-agent",
   "version": "../package.json",
   "build": {
     "beforeDevCommand": "bun run dev",
@@ -24,13 +24,7 @@
     "macOSPrivateApi": true
   },
   "bundle": {
-    "icon": [
-      "icons/dev/32x32.png",
-      "icons/dev/128x128.png",
-      "icons/dev/128x128@2x.png",
-      "icons/dev/icon.icns",
-      "icons/dev/icon.ico"
-    ],
+    "icon": ["icons/dev/app-icon.png"],
     "active": true,
     "targets": ["deb", "rpm", "dmg", "nsis", "app"],
     "externalBin": ["sidecars/opencode-cli"],
@@ -46,7 +40,7 @@
     },
     "windows": {
       "nsis": {
-        "installerIcon": "icons/dev/icon.ico",
+        "installerIcon": "icons/dev/app-icon.png",
         "headerImage": "assets/nsis-header.bmp",
         "sidebarImage": "assets/nsis-sidebar.bmp"
       }

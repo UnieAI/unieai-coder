@@ -30,10 +30,11 @@ export const ProjectIcon = (props: { project: LocalProject; class?: string; noti
         <Avatar
           fallback={name()}
           src={
-            props.project.id === OPENCODE_PROJECT_ID ? "https://opencode.ai/favicon.svg" : props.project.icon?.override
+            props.project.id === OPENCODE_PROJECT_ID ? "/logo.png" : props.project.icon?.override
           }
           {...getAvatarColors(props.project.icon?.color)}
-          class="size-full rounded"
+          //圖案變白
+          class="size-full rounded p-2 dark:invert dark:brightness-0 contrast-200"
           classList={{ "badge-mask": unseenCount() > 0 && props.notify }}
         />
       </div>

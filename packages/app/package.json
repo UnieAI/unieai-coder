@@ -1,7 +1,7 @@
 {
   "name": "@opencode-ai/app",
   "version": "1.1.53",
-  "description": "",
+  "description": "Dependencies for these templates are managed with [pnpm](https://pnpm.io) using `pnpm up -Lri`.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -68,5 +68,8 @@
     "tailwindcss": "catalog:",
     "virtua": "catalog:",
     "zod": "catalog:"
-  }
+  },
+  "main": "vite.js",
+  "keywords": [],
+  "author": ""
 }

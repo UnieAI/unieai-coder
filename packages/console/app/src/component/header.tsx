@@ -1,18 +1,8 @@
-import logoLight from "../asset/logo-ornate-light.svg"
-import logoDark from "../asset/logo-ornate-dark.svg"
-import copyLogoLight from "../asset/lander/logo-light.svg"
-import copyLogoDark from "../asset/lander/logo-dark.svg"
-import copyWordmarkLight from "../asset/lander/wordmark-light.svg"
-import copyWordmarkDark from "../asset/lander/wordmark-dark.svg"
+import logo from "../asset/logo.png"
+import logoSvg from "../asset/logo.svg"
 import copyBrandAssetsLight from "../asset/lander/brand-assets-light.svg"
 import copyBrandAssetsDark from "../asset/lander/brand-assets-dark.svg"
 
-// SVG files for copying (separate from button icons)
-// Replace these with your actual SVG files for copying
-import copyLogoSvgLight from "../asset/lander/opencode-logo-light.svg"
-import copyLogoSvgDark from "../asset/lander/opencode-logo-dark.svg"
-import copyWordmarkSvgLight from "../asset/lander/opencode-wordmark-light.svg"
-import copyWordmarkSvgDark from "../asset/lander/opencode-wordmark-dark.svg"
 import { A, createAsync, useNavigate } from "@solidjs/router"
 import { createMemo, Match, Show, Switch } from "solid-js"
 import { createStore } from "solid-js/store"
@@ -22,8 +12,6 @@ import { config } from "~/config"
 import { useI18n } from "~/context/i18n"
 import { useLanguage } from "~/context/language"
 import "./header-context-menu.css"
-
-const isDarkMode = () => window.matchMedia("(prefers-color-scheme: dark)").matches
 
 const fetchSvgContent = async (svgPath: string): Promise<string> => {
   try {
@@ -100,9 +88,7 @@ export function Header(props: { zen?: boolean; hideGetStarted?: boolean }) {
 
   const copyWordmarkToClipboard = async () => {
     try {
-      const isDark = isDarkMode()
-      const wordmarkSvgPath = isDark ? copyWordmarkSvgDark : copyWordmarkSvgLight
-      const wordmarkSvg = await fetchSvgContent(wordmarkSvgPath)
+      const wordmarkSvg = await fetchSvgContent(logoSvg)
       await navigator.clipboard.writeText(wordmarkSvg)
     } catch (err) {
       console.error("Failed to copy wordmark to clipboard:", err)
@@ -111,10 +97,7 @@ export function Header(props: { zen?: boolean; hideGetStarted?: boolean }) {
 
   const copyLogoToClipboard = async () => {
     try {
-      const isDark = isDarkMode()
-      const logoSvgPath = isDark ? copyLogoSvgDark : copyLogoSvgLight
-      const logoSvg = await fetchSvgContent(logoSvgPath)
-      await navigator.clipboard.writeText(logoSvg)
+      await navigator.clipboard.writeText(logo)
     } catch (err) {
       console.error("Failed to copy logo to clipboard:", err)
     }
@@ -124,8 +107,8 @@ export function Header(props: { zen?: boolean; hideGetStarted?: boolean }) {
     <section data-component="top">
       <div onContextMenu={handleLogoContextMenu}>
         <A href={language.route("/")}>
-          <img data-slot="logo light" src={logoLight} alt="OpenCode" width="189" height="34" />
-          <img data-slot="logo dark" src={logoDark} alt="OpenCode" width="189" height="34" />
+          <img data-slot="logo light" src={logo} alt="UnieAI Agent" width="189" height="34" />
+          <img data-slot="logo dark" src={logo} alt="UnieAI Agent" width="189" height="34" />
         </A>
       </div>
 
@@ -135,13 +118,13 @@ export function Header(props: { zen?: boolean; hideGetStarted?: boolean }) {
           style={`left: ${store.contextMenuPosition.x}px; top: ${store.contextMenuPosition.y}px;`}
         >
           <button class="context-menu-item" onClick={copyLogoToClipboard}>
-            <img data-slot="copy light" src={copyLogoLight} alt="" />
-            <img data-slot="copy dark" src={copyLogoDark} alt="" />
+            <img data-slot="copy light" src={logo} alt="" />
+            <img data-slot="copy dark" src={logo} alt="" />
             {i18n.t("nav.context.copyLogo")}
           </button>
           <button class="context-menu-item" onClick={copyWordmarkToClipboard}>
-            <img data-slot="copy light" src={copyWordmarkLight} alt="" />
-            <img data-slot="copy dark" src={copyWordmarkDark} alt="" />
+            <img data-slot="copy light" src={logo} alt="" />
+            <img data-slot="copy dark" src={logo} alt="" />
             {i18n.t("nav.context.copyWordmark")}
           </button>
           <button class="context-menu-item" onClick={() => navigate(language.route("/brand"))}>

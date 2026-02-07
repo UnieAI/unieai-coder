@@ -57,20 +57,12 @@ export namespace UI {
     const draw = (line: string, fg: string, shadow: string, bg: string) => {
       const parts: string[] = []
       for (const char of line) {
-        if (char === "_") {
-          parts.push(bg, " ", reset)
-          continue
-        }
-        if (char === "^") {
-          parts.push(fg, bg, "▀", reset)
-          continue
-        }
-        if (char === "~") {
-          parts.push(shadow, "▀", reset)
-          continue
-        }
         if (char === " ") {
           parts.push(" ")
+          continue
+        }
+        if (char === "█") {
+          parts.push(fg, char, reset)
           continue
         }
         parts.push(fg, char, reset)
