@@ -27,3 +27,18 @@ target
 opencode-dev
 logs/
 *.bun-build
+
+# Local caches and generated artifacts
+.cargo/
+*.tsbuildinfo
+/app-icon.png
+/logo.png
+/UNIEAI_SETUP.md
+/opencode.unieai.example.json
+/packages/app/vite.log
+/packages/app/package.json.original
+/packages/app/tsconfig.json.backup
+/packages/app/vite.config.broken*
+/packages/app/vite.config.original
+/packages/app/src/**/*.js
+/packages/app/src/**/*.jsx
