@@ -539,8 +539,7 @@ export namespace Provider {
           baseURL: "https://api.unieai.com/v1",
         },
         async getModel(sdk: any, modelID: string, _options?: Record<string, any>) {
-          // UnieAI只有一个模型 unieai-coder
-          return sdk.languageModel("unieai-coder")
+          return sdk.languageModel(modelID)
         },
       }
     },
@@ -1211,10 +1210,6 @@ export namespace Provider {
       if (providerID.startsWith("opencode")) {
         priority = ["gpt-5-nano"]
       }
-      if (providerID.startsWith("unieai")) {
-        // unieai只有一个模型 unieai-coder
-        priority = ["unieai-coder"]
-      }
       if (providerID.startsWith("github-copilot")) {
         // prioritize free models for github copilot
         priority = ["gpt-5-mini", "claude-haiku-4.5", ...priority]
@@ -1248,24 +1243,15 @@ export namespace Provider {
           }
         }
       }
-    }
 
-    // Check if unieai provider is available before using it (highest priority as default)
-    const unieaiProvider = await state().then((state) => state.providers["unieai"])
-    if (unieaiProvider && unieaiProvider.models["unieai-coder"]) {
-      return getModel("unieai", "unieai-coder")
-    }
-
-    // Check if opencode provider is available before using it
-    const opencodeProvider = await state().then((state) => state.providers["opencode"])
-    if (opencodeProvider && opencodeProvider.models["gpt-5-nano"]) {
-      return getModel("opencode", "gpt-5-nano")
+      const fallback = Object.values(provider.models)[0]
+      if (fallback) return getModel(providerID, fallback.id)
     }
 
     return undefined
   }
 
-  const priority = ["unieai-coder", "gpt-5", "claude-sonnet-4", "big-pickle", "gemini-3-pro"]
+  const priority = ["gpt-5", "claude-sonnet-4", "big-pickle", "gemini-3-pro"]
   export function sort(models: Model[]) {
     return sortBy(
       models,
@@ -1278,11 +1264,6 @@ export namespace Provider {
   export async function defaultModel() {
     const cfg = await Config.get()
     if (cfg.model) return parseModel(cfg.model)
-
-    const unieaiProvider = await state().then((state) => state.providers["unieai"])
-    if (unieaiProvider && unieaiProvider.models["unieai-coder"]) {
-      return { providerID: "unieai", modelID: "unieai-coder" }
-    }
 
     const provider = await list()
       .then((val) => Object.values(val))

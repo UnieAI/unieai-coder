@@ -28,7 +28,7 @@ export function normalizeProviderList(input: ProviderListResponse): ProviderList
   }
   const hasUnieai = input.all.some((provider) => provider.id === "unieai")
   const all = hasUnieai ? input.all : [...input.all, unieai]
-  const defaults = hasUnieai ? input.default : { ...input.default, unieai: "unieai-coder" }
+  const defaults = input.default
   const active = (info: ProviderListResponse["all"][number]["models"][string]) =>
     !("status" in info) || info.status !== "deprecated"
 

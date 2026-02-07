@@ -299,11 +299,11 @@ export function DialogConnectProvider(props: { provider: string }) {
                       const results = await Promise.all([call("/models"), call("/model")])
                       const hit = results.find((item) => item.ok && item.data)
                       const data = hit?.data
-                      const items = Array.isArray(data?.data)
+                      const items = (Array.isArray(data?.data)
                         ? data.data
                         : Array.isArray(data?.models)
                           ? data.models
-                          : []
+                          : []) as Array<{ id?: unknown; name?: unknown }>
                       const list = items
                         .map((item) => {
                           const id = typeof item?.id === "string" ? item.id : ""
