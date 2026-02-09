@@ -781,12 +781,12 @@ export namespace Provider {
     function mergeProvider(providerID: string, provider: Partial<Info>) {
       const existing = providers[providerID]
       if (existing) {
-        providers[providerID] = mergeDeep(existing, provider)
+        providers[providerID] = mergeDeep(existing, provider) as Info
         return
       }
       const match = database[providerID]
       if (!match) return
-      providers[providerID] = mergeDeep(match, provider)
+      providers[providerID] = mergeDeep(match, provider) as Info
     }
 
     // extend database from config
