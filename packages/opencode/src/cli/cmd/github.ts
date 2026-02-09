@@ -257,7 +257,7 @@ export const GithubInstallCommand = cmd({
               openai: 2,
               google: 3,
             }
-            let provider = await prompts.select({
+            const choice = await prompts.select({
               message: "Select provider",
               maxItems: 8,
               options: pipe(
@@ -275,15 +275,15 @@ export const GithubInstallCommand = cmd({
               ),
             })
 
-            if (prompts.isCancel(provider)) throw new UI.CancelledError()
+            if (prompts.isCancel(choice)) throw new UI.CancelledError()
 
-            return provider
+            return String(choice)
           }
 
           async function promptModel() {
             const providerData = providers[provider]!
 
-            const model = await prompts.select({
+            const choice = await prompts.select({
               message: "Select model",
               maxItems: 8,
               options: pipe(
@@ -297,8 +297,8 @@ export const GithubInstallCommand = cmd({
               ),
             })
 
-            if (prompts.isCancel(model)) throw new UI.CancelledError()
-            return model
+            if (prompts.isCancel(choice)) throw new UI.CancelledError()
+            return String(choice)
           }
 
           async function installGitHubApp() {

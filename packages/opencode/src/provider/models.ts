@@ -117,7 +117,7 @@ export namespace ModelsDev {
     return JSON.parse(json)
   })
 
-  export async function get() {
+  export async function get(): Promise<Record<string, Provider>> {
     const result = await Data()
     const data = result as Record<string, Provider>
     const unieaiBase = data["unieai"]
@@ -143,7 +143,7 @@ export namespace ModelsDev {
       }
     }
 
-    return {
+    const next: Record<string, Provider> = {
       ...data,
       unieai: {
         id: "unieai",
@@ -154,6 +154,7 @@ export namespace ModelsDev {
         models: mergedModels,
       },
     }
+    return next
   }
 
   export async function refresh() {

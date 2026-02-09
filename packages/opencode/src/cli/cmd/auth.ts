@@ -259,7 +259,7 @@ export const AuthLoginCommand = cmd({
         const enabled = config.enabled_providers ? new Set(config.enabled_providers) : undefined
 
         const providers = await ModelsDev.get().then((x) => {
-          const filtered: Record<string, (typeof x)[string]> = {}
+          const filtered: Record<string, ModelsDev.Provider> = {}
           for (const [key, value] of Object.entries(x)) {
             if ((enabled ? enabled.has(key) : true) && !disabled.has(key)) {
               filtered[key] = value
@@ -267,6 +267,12 @@ export const AuthLoginCommand = cmd({
           }
           return filtered
         })
+
+        const hints: Record<string, string | undefined> = {
+          opencode: "recommended",
+          anthropic: "Claude Max or API key",
+          openai: "ChatGPT Plus/Pro or API key",
+        }
 
         const priority: Record<string, number> = {
           opencode: 0,
@@ -277,7 +283,7 @@ export const AuthLoginCommand = cmd({
           openrouter: 5,
           vercel: 6,
         }
-        let provider = await prompts.autocomplete({
+        const choice = await prompts.autocomplete({
           message: "Select provider",
           maxItems: 8,
           options: [
@@ -291,11 +297,7 @@ export const AuthLoginCommand = cmd({
               map((x) => ({
                 label: x.name,
                 value: x.id,
-                hint: {
-                  opencode: "recommended",
-                  anthropic: "Claude Max or API key",
-                  openai: "ChatGPT Plus/Pro or API key",
-                }[x.id],
+                hint: hints[x.id],
               })),
             ),
             {
@@ -305,7 +307,9 @@ export const AuthLoginCommand = cmd({
           ],
         })
 
-        if (prompts.isCancel(provider)) throw new UI.CancelledError()
+        if (prompts.isCancel(choice)) throw new UI.CancelledError()
+
+        let provider = String(choice)
 
         const plugin = await Plugin.list().then((x) => x.findLast((x) => x.auth?.provider === provider))
         if (plugin && plugin.auth) {
@@ -314,13 +318,12 @@ export const AuthLoginCommand = cmd({
         }
 
         if (provider === "other") {
-          provider = await prompts.text({
+          const input = await prompts.text({
             message: "Enter provider id",
             validate: (x) => (x && x.match(/^[0-9a-z-]+$/) ? undefined : "a-z, 0-9 and hyphens only"),
           })
-          if (prompts.isCancel(provider)) throw new UI.CancelledError()
-          provider = provider.replace(/^@ai-sdk\//, "")
-          if (prompts.isCancel(provider)) throw new UI.CancelledError()
+          if (prompts.isCancel(input)) throw new UI.CancelledError()
+          provider = String(input).replace(/^@ai-sdk\//, "")
 
           // Check if a plugin provides auth for this custom provider
           const customPlugin = await Plugin.list().then((x) => x.findLast((x) => x.auth?.provider === provider))
@@ -358,14 +361,14 @@ export const AuthLoginCommand = cmd({
           )
         }
 
-        const key = await prompts.password({
+        const secret = await prompts.password({
           message: "Enter your API key",
           validate: (x) => (x && x.length > 0 ? undefined : "Required"),
         })
-        if (prompts.isCancel(key)) throw new UI.CancelledError()
+        if (prompts.isCancel(secret)) throw new UI.CancelledError()
         await Auth.set(provider, {
           type: "api",
-          key,
+          key: String(secret),
         })
 
         prompts.outro("Done")
