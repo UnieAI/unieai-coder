@@ -1029,7 +1029,10 @@ export namespace Provider {
       })
       const s = await state()
       const provider = s.providers[model.providerID]
-      const options = { ...provider.options }
+      const options = mergeDeep(provider.options, model.options ?? {})
+      if (typeof options["apiKey"] === "string" && !options["apiKey"].trim()) {
+        delete options["apiKey"]
+      }
 
       if (model.api.npm.includes("@ai-sdk/openai-compatible") && options["includeUsage"] !== false) {
         options["includeUsage"] = true
@@ -1130,6 +1133,9 @@ export namespace Provider {
     const s = await state()
     const provider = s.providers[providerID]
     if (!provider) {
+      const unieai = s.providers["unieai"]
+      const fallback = unieai?.models[modelID]
+      if (fallback) return fallback
       const availableProviders = Object.keys(s.providers)
       const matches = fuzzysort.go(providerID, availableProviders, { limit: 3, threshold: -10000 })
       const suggestions = matches.map((m) => m.target)
@@ -1138,6 +1144,9 @@ export namespace Provider {
 
     const info = provider.models[modelID]
     if (!info) {
+      const unieai = s.providers["unieai"]
+      const fallback = unieai?.models[modelID]
+      if (fallback) return fallback
       const availableModels = Object.keys(provider.models)
       const matches = fuzzysort.go(modelID, availableModels, { limit: 3, threshold: -10000 })
       const suggestions = matches.map((m) => m.target)

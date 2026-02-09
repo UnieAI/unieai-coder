@@ -659,6 +659,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "Upit",
 
   "settings.providers.title": "Provajderi",
+
+  "settings.providers.update": "Ažuriraj informacije",
   "settings.providers.description": "Postavke provajdera će se ovdje moći podešavati.",
   "settings.providers.section.connected": "Povezani provajderi",
   "settings.providers.connected.empty": "Nema povezanih provajdera",
@@ -669,6 +671,10 @@ export const dict = {
   "settings.providers.tag.other": "Ostalo",
   "settings.models.title": "Modeli",
   "settings.models.description": "Postavke modela će se ovdje moći podešavati.",
+  "settings.models.apiKey.override.label": "Prepiši API ključ modela",
+  "settings.models.apiKey.override.placeholder": "Koristi API ključ provajdera",
+  "settings.models.apiKey.inUse": "API ključ u upotrebi",
+  "settings.models.delete.confirm": 'Izbriši model "{{name}}"?',
   "settings.agents.title": "Agenti",
   "settings.agents.description": "Postavke agenata će se ovdje moći podešavati.",
   "settings.commands.title": "Komande",

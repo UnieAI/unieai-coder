@@ -631,6 +631,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "프롬프트",
 
   "settings.providers.title": "공급자",
+
+  "settings.providers.update": "정보 업데이트",
   "settings.providers.description": "공급자 설정은 여기서 구성할 수 있습니다.",
   "settings.providers.section.connected": "연결된 공급자",
   "settings.providers.connected.empty": "연결된 공급자 없음",
@@ -641,6 +643,10 @@ export const dict = {
   "settings.providers.tag.other": "기타",
   "settings.models.title": "모델",
   "settings.models.description": "모델 설정은 여기서 구성할 수 있습니다.",
+  "settings.models.apiKey.override.label": "모델 API 키 재정의",
+  "settings.models.apiKey.override.placeholder": "공급자 API 키 사용",
+  "settings.models.apiKey.inUse": "사용 중인 API 키",
+  "settings.models.delete.confirm": '"{{name}}" 모델을 삭제하시겠습니까?',
   "settings.agents.title": "에이전트",
   "settings.agents.description": "에이전트 설정은 여기서 구성할 수 있습니다.",
   "settings.commands.title": "명령어",

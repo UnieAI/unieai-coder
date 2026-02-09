@@ -642,6 +642,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "Prompt",
 
   "settings.providers.title": "Fournisseurs",
+
+  "settings.providers.update": "Mettre à jour les informations",
   "settings.providers.description": "Les paramètres des fournisseurs seront configurables ici.",
   "settings.providers.section.connected": "Fournisseurs connectés",
   "settings.providers.connected.empty": "Aucun fournisseur connecté",
@@ -652,6 +654,10 @@ export const dict = {
   "settings.providers.tag.other": "Autre",
   "settings.models.title": "Modèles",
   "settings.models.description": "Les paramètres des modèles seront configurables ici.",
+  "settings.models.apiKey.override.label": "Remplacer la clé API du modèle",
+  "settings.models.apiKey.override.placeholder": "Utiliser la clé API du fournisseur",
+  "settings.models.apiKey.inUse": "Clé API utilisée",
+  "settings.models.delete.confirm": 'Supprimer le modèle "{{name}}" ?',
   "settings.agents.title": "Agents",
   "settings.agents.description": "Les paramètres des agents seront configurables ici.",
   "settings.commands.title": "Commandes",

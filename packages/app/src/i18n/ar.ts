@@ -626,6 +626,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "موجه",
 
   "settings.providers.title": "الموفرون",
+
+  "settings.providers.update": "تحديث المعلومات",
   "settings.providers.description": "ستكون إعدادات الموفر قابلة للتكوين هنا.",
   "settings.providers.section.connected": "الموفرون المتصلون",
   "settings.providers.connected.empty": "لا يوجد موفرون متصلون",
@@ -636,6 +638,10 @@ export const dict = {
   "settings.providers.tag.other": "أخرى",
   "settings.models.title": "النماذج",
   "settings.models.description": "ستكون إعدادات النموذج قابلة للتكوين هنا.",
+  "settings.models.apiKey.override.label": "تجاوز مفتاح واجهة برمجة التطبيقات للنموذج",
+  "settings.models.apiKey.override.placeholder": "استخدم مفتاح واجهة برمجة التطبيقات للمزوّد",
+  "settings.models.apiKey.inUse": "مفتاح واجهة برمجة التطبيقات المستخدم",
+  "settings.models.delete.confirm": "حذف النموذج \"{{name}}\"؟",
   "settings.agents.title": "الوكلاء",
   "settings.agents.description": "ستكون إعدادات الوكيل قابلة للتكوين هنا.",
   "settings.commands.title": "الأوامر",

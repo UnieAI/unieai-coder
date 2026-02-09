@@ -625,6 +625,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "พร้อมท์",
 
   "settings.providers.title": "ผู้ให้บริการ",
+
+  "settings.providers.update": "อัปเดตข้อมูล",
   "settings.providers.description": "การตั้งค่าผู้ให้บริการจะสามารถกำหนดค่าได้ที่นี่",
   "settings.providers.section.connected": "ผู้ให้บริการที่เชื่อมต่อ",
   "settings.providers.connected.empty": "ไม่มีผู้ให้บริการที่เชื่อมต่อ",
@@ -635,6 +637,10 @@ export const dict = {
   "settings.providers.tag.other": "อื่น ๆ",
   "settings.models.title": "โมเดล",
   "settings.models.description": "การตั้งค่าโมเดลจะสามารถกำหนดค่าได้ที่นี่",
+  "settings.models.apiKey.override.label": "แทนที่คีย์ API ของโมเดล",
+  "settings.models.apiKey.override.placeholder": "ใช้คีย์ API ของผู้ให้บริการ",
+  "settings.models.apiKey.inUse": "คีย์ API ที่ใช้อยู่",
+  "settings.models.delete.confirm": "ลบโมเดล \"{{name}}\" หรือไม่?",
   "settings.agents.title": "เอเจนต์",
   "settings.agents.description": "การตั้งค่าเอเจนต์จะสามารถกำหนดค่าได้ที่นี่",
   "settings.commands.title": "คำสั่ง",

@@ -626,6 +626,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "プロンプト",
 
   "settings.providers.title": "プロバイダー",
+
+  "settings.providers.update": "情報を更新",
   "settings.providers.description": "プロバイダー設定はここで構成できます。",
   "settings.providers.section.connected": "接続済みプロバイダー",
   "settings.providers.connected.empty": "接続済みプロバイダーはありません",
@@ -636,6 +638,10 @@ export const dict = {
   "settings.providers.tag.other": "その他",
   "settings.models.title": "モデル",
   "settings.models.description": "モデル設定はここで構成できます。",
+  "settings.models.apiKey.override.label": "モデルAPIキーの上書き",
+  "settings.models.apiKey.override.placeholder": "プロバイダーのAPIキーを使用",
+  "settings.models.apiKey.inUse": "使用中のAPIキー",
+  "settings.models.delete.confirm": 'モデル "{{name}}" を削除しますか？',
   "settings.agents.title": "エージェント",
   "settings.agents.description": "エージェント設定はここで構成できます。",
   "settings.commands.title": "コマンド",

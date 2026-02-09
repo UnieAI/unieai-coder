@@ -50,6 +50,7 @@ export namespace SessionProcessor {
           try {
             let currentText: MessageV2.TextPart | undefined
             let reasoningMap: Record<string, MessageV2.ReasoningPart> = {}
+            let sawReasoning = false
             const stream = await LLM.stream(streamInput)
 
             for await (const value of stream.fullStream) {
@@ -63,6 +64,7 @@ export namespace SessionProcessor {
                   if (value.id in reasoningMap) {
                     continue
                   }
+                  sawReasoning = true
                   reasoningMap[value.id] = {
                     id: Identifier.ascending("part"),
                     messageID: input.assistantMessage.id,
@@ -80,6 +82,7 @@ export namespace SessionProcessor {
                   if (value.id in reasoningMap) {
                     const part = reasoningMap[value.id]
                     part.text += value.text
+                    sawReasoning = true
                     if (value.providerMetadata) part.metadata = value.providerMetadata
                     if (part.text) await Session.updatePart({ part, delta: value.text })
                   }
@@ -315,6 +318,30 @@ export namespace SessionProcessor {
                       { text: currentText.text },
                     )
                     currentText.text = textOutput.text
+                    const thought: string[] = []
+                    const cleaned = currentText.text.replace(/<think>([\s\S]*?)<\/think>/gi, (_match, content) => {
+                      const trimmed = String(content ?? "").trim()
+                      if (trimmed) thought.push(trimmed)
+                      return ""
+                    })
+                    const changed = cleaned !== currentText.text
+                    if (changed) {
+                      currentText.text = cleaned.replace(/\n{3,}/g, "\n\n").trim()
+                    }
+                    if (thought.length) {
+                      const combined = thought.join("\n\n")
+                      const start = currentText.time?.start ?? Date.now()
+                      if (!sawReasoning && combined) {
+                        await Session.updatePart({
+                          id: Identifier.ascending("part"),
+                          messageID: input.assistantMessage.id,
+                          sessionID: input.assistantMessage.sessionID,
+                          type: "reasoning",
+                          text: combined,
+                          time: { start, end: Date.now() },
+                        })
+                      }
+                    }
                     currentText.time = {
                       start: Date.now(),
                       end: Date.now(),

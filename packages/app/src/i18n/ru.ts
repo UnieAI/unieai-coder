@@ -637,6 +637,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "Запрос",
 
   "settings.providers.title": "Провайдеры",
+
+  "settings.providers.update": "Обновить информацию",
   "settings.providers.description": "Настройки провайдеров будут доступны здесь.",
   "settings.providers.section.connected": "Подключённые провайдеры",
   "settings.providers.connected.empty": "Нет подключённых провайдеров",
@@ -647,6 +649,10 @@ export const dict = {
   "settings.providers.tag.other": "Другое",
   "settings.models.title": "Модели",
   "settings.models.description": "Настройки моделей будут доступны здесь.",
+  "settings.models.apiKey.override.label": "Переопределить ключ API модели",
+  "settings.models.apiKey.override.placeholder": "Использовать ключ API провайдера",
+  "settings.models.apiKey.inUse": "Используемый ключ API",
+  "settings.models.delete.confirm": "Удалить модель \"{{name}}\"?",
   "settings.agents.title": "Агенты",
   "settings.agents.description": "Настройки агентов будут доступны здесь.",
   "settings.commands.title": "Команды",

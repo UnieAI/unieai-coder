@@ -665,6 +665,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "提示",
 
   "settings.providers.title": "提供商",
+
+  "settings.providers.update": "更新信息",
   "settings.providers.description": "提供商设置将在此处可配置。",
   "settings.providers.section.connected": "已连接的提供商",
   "settings.providers.connected.empty": "没有已连接的提供商",
@@ -675,6 +677,10 @@ export const dict = {
   "settings.providers.tag.other": "其他",
   "settings.models.title": "模型",
   "settings.models.description": "模型设置将在此处可配置。",
+  "settings.models.apiKey.override.label": "模型 API key 覆盖",
+  "settings.models.apiKey.override.placeholder": "使用提供商 API key",
+  "settings.models.apiKey.inUse": "当前使用的 API key",
+  "settings.models.delete.confirm": "删除模型 \"{{name}}\"？",
   "settings.agents.title": "智能体",
   "settings.agents.description": "智能体设置将在此处可配置。",
   "settings.commands.title": "命令",

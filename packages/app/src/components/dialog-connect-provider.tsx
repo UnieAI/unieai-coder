@@ -11,13 +11,16 @@ import { Spinner } from "@opencode-ai/ui/spinner"
 import { TextField } from "@opencode-ai/ui/text-field"
 import { showToast } from "@opencode-ai/ui/toast"
 import { iife } from "@opencode-ai/util/iife"
+import { useParams } from "@solidjs/router"
 import { createMemo, For, Match, onCleanup, onMount, Show, Switch } from "solid-js"
 import { createStore, produce } from "solid-js/store"
 import { Link } from "@/components/link"
 import { useLanguage } from "@/context/language"
 import { useGlobalSDK } from "@/context/global-sdk"
 import { useGlobalSync } from "@/context/global-sync"
+import { normalizeProviderList } from "@/context/global-sync/utils"
 import { usePlatform } from "@/context/platform"
+import { decode64 } from "@/utils/base64"
 import { DialogSelectModel } from "./dialog-select-model"
 import { DialogSelectProvider } from "./dialog-select-provider"
 
@@ -27,6 +30,8 @@ export function DialogConnectProvider(props: { provider: string }) {
   const globalSDK = useGlobalSDK()
   const platform = usePlatform()
   const language = useLanguage()
+  const params = useParams()
+  const directory = createMemo(() => decode64(params.dir) ?? "")
 
   const alive = { value: true }
   const timer = { current: undefined as ReturnType<typeof setTimeout> | undefined }
@@ -56,6 +61,17 @@ export function DialogConnectProvider(props: { provider: string }) {
   })
 
   const method = createMemo(() => (store.methodIndex !== undefined ? methods().at(store.methodIndex!) : undefined))
+
+  const refreshProviders = async () => {
+    const list = await globalSDK.client.provider.list().then((x) => x.data).catch(() => undefined)
+    if (list) globalSync.set("provider", normalizeProviderList(list))
+    const path = directory()
+    if (!path) return
+    const scoped = await globalSDK.client.provider.list({ directory: path }).then((x) => x.data).catch(() => undefined)
+    if (!scoped) return
+    const [, setStore] = globalSync.child(path)
+    setStore("provider", normalizeProviderList(scoped))
+  }
 
   const methodLabel = (value?: { type?: string; label?: string }) => {
     if (!value) return ""
@@ -136,6 +152,10 @@ export function DialogConnectProvider(props: { provider: string }) {
   })
 
   async function complete() {
+    const path = directory()
+    if (path) {
+      await globalSDK.client.instance.dispose({ directory: path }).catch(() => undefined)
+    }
     await globalSDK.client.global.dispose()
     dialog.close()
     showToast({
@@ -336,13 +356,15 @@ export function DialogConnectProvider(props: { provider: string }) {
                   }
 
                   setFormStore("error", undefined)
-                  await globalSDK.client.auth.set({
-                    providerID: props.provider,
-                    auth: {
-                      type: "api",
-                      key: apiKey,
-                    },
-                  })
+                  if (provider().id !== "unieai") {
+                    await globalSDK.client.auth.set({
+                      providerID: props.provider,
+                      auth: {
+                        type: "api",
+                        key: apiKey,
+                      },
+                    })
+                  }
                   if (provider().id === "unieai") {
                     const models = formStore.models
                       .map((item) => ({
@@ -358,15 +380,28 @@ export function DialogConnectProvider(props: { provider: string }) {
                           ids.add(item.id)
                           return true
                         })
-                        .map((item) => [item.id, { name: item.name || item.id }]),
+                        .map((item) => [
+                          item.id,
+                          {
+                            name: item.name || item.id,
+                            options: {
+                              apiKey,
+                            },
+                          },
+                        ]),
                     )
+                    const blacklist = globalSync.data.config.provider?.unieai?.blacklist ?? []
+                    const nextBlacklist = blacklist.filter((id) => !ids.has(id))
                     const disabled = globalSync.data.config.disabled_providers ?? []
                     const nextDisabled = disabled.filter((id) => id !== "unieai")
                     await globalSync.updateConfig({
-                      ...(Object.keys(list).length ? { provider: { unieai: { models: list } } } : {}),
-                      disabled_providers: nextDisabled,
-                    })
-                  }
+                    ...(Object.keys(list).length
+                      ? { provider: { unieai: { models: list, blacklist: nextBlacklist } } }
+                      : {}),
+                    disabled_providers: nextDisabled,
+                  })
+                  await refreshProviders()
+                }
                   await complete()
                 }
 
@@ -387,7 +422,7 @@ export function DialogConnectProvider(props: { provider: string }) {
                       <Match when={provider().id === "opencode"}>
                         <div class="flex flex-col gap-4">
                           <div class="text-14-regular text-text-base">
-                            {language.t("provider.connect.opencodeZen.line1", { brand: "OpenCode" })}
+                            {language.t("provider.connect.opencodeZen.line1", { brand: "UnieAI Agent" })}
                           </div>
                           <div class="text-14-regular text-text-base">
                             {language.t("provider.connect.opencodeZen.line2")}

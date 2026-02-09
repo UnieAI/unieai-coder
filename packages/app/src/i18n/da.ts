@@ -631,6 +631,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "Prompt",
 
   "settings.providers.title": "Udbydere",
+
+  "settings.providers.update": "Opdater info",
   "settings.providers.description": "Udbyderindstillinger vil kunne konfigureres her.",
   "settings.providers.section.connected": "Forbundne udbydere",
   "settings.providers.connected.empty": "Ingen forbundne udbydere",
@@ -641,6 +643,10 @@ export const dict = {
   "settings.providers.tag.other": "Andet",
   "settings.models.title": "Modeller",
   "settings.models.description": "Modelindstillinger vil kunne konfigureres her.",
+  "settings.models.apiKey.override.label": "Tilsidesæt model-API-nøgle",
+  "settings.models.apiKey.override.placeholder": "Brug udbyderens API-nøgle",
+  "settings.models.apiKey.inUse": "API-nøgle i brug",
+  "settings.models.delete.confirm": 'Slet model "{{name}}"?',
   "settings.agents.title": "Agenter",
   "settings.agents.description": "Agentindstillinger vil kunne konfigureres her.",
   "settings.commands.title": "Kommandoer",

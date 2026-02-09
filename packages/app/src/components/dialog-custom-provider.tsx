@@ -159,7 +159,15 @@ export function DialogCustomProvider(props: Props) {
       return { id: modelIdError, name: modelNameError }
     })
     const modelsValid = modelErrors.every((m) => !m.id && !m.name)
-    const models = Object.fromEntries(form.models.map((m) => [m.id.trim(), { name: m.name.trim() }]))
+    const models = Object.fromEntries(
+      form.models.map((m) => [
+        m.id.trim(),
+        {
+          name: m.name.trim(),
+          ...(key ? { options: { apiKey: key } } : {}),
+        },
+      ]),
+    )
 
     const seenHeaders = new Set<string>()
     const headerErrors = form.headers.map((h) => {

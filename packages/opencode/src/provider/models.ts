@@ -14,6 +14,25 @@ export namespace ModelsDev {
   const log = Log.create({ service: "models.dev" })
   const filepath = path.join(Global.Path.cache, "models.json")
 
+  function buildUnieaiModels(data: Record<string, Provider>) {
+    const providerIds = Object.keys(data)
+      .filter((id) => id !== "unieai")
+      .sort()
+    return providerIds.reduce<Record<string, Model>>((acc, id) => {
+      const provider = data[id]
+      for (const [modelID, model] of Object.entries(provider.models ?? {})) {
+        if (acc[modelID]) continue
+        const { provider: _provider, headers: _headers, options: _options, ...rest } = model
+        acc[modelID] = {
+          ...rest,
+          id: modelID,
+          options: _options ?? {},
+        }
+      }
+      return acc
+    }, {})
+  }
+
   export const Model = z.object({
     id: z.string(),
     name: z.string(),
@@ -101,31 +120,38 @@ export namespace ModelsDev {
   export async function get() {
     const result = await Data()
     const data = result as Record<string, Provider>
-    if (data["unieai"]) return data
+    const unieaiBase = data["unieai"]
+    const models = buildUnieaiModels(data)
+    const mergedModels = {
+      ...models,
+      ...(unieaiBase?.models ?? {}),
+    }
+    if (!mergedModels["unieai-coder"]) {
+      mergedModels["unieai-coder"] = {
+        id: "unieai-coder",
+        name: "UnieAI-Coder",
+        release_date: "2024-02-07",
+        attachment: true,
+        reasoning: true,
+        temperature: true,
+        tool_call: true,
+        limit: {
+          context: 128000,
+          output: 8192,
+        },
+        options: {},
+      }
+    }
+
     return {
       ...data,
       unieai: {
         id: "unieai",
-        name: "UnieAI",
-        api: "https://api.unieai.com/v1",
-        env: ["UNIEAI_API_KEY"],
-        npm: "@ai-sdk/openai-compatible",
-        models: {
-          "unieai-coder": {
-            id: "unieai-coder",
-            name: "UnieAI-Coder",
-            release_date: "2024-02-07",
-            attachment: true,
-            reasoning: true,
-            temperature: true,
-            tool_call: true,
-            limit: {
-              context: 128000,
-              output: 8192,
-            },
-            options: {},
-          },
-        },
+        name: unieaiBase?.name ?? "UnieAI",
+        api: unieaiBase?.api ?? "https://api.unieai.com/v1",
+        env: unieaiBase?.env ?? ["UNIEAI_API_KEY"],
+        npm: unieaiBase?.npm ?? "@ai-sdk/openai-compatible",
+        models: mergedModels,
       },
     }
   }

@@ -676,6 +676,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "Prompt",
 
   "settings.providers.title": "Anbieter",
+
+  "settings.providers.update": "Informationen aktualisieren",
   "settings.providers.description": "Anbietereinstellungen können hier konfiguriert werden.",
   "settings.providers.section.connected": "Verbundene Anbieter",
   "settings.providers.connected.empty": "Keine verbundenen Anbieter",
@@ -686,6 +688,10 @@ export const dict = {
   "settings.providers.tag.other": "Andere",
   "settings.models.title": "Modelle",
   "settings.models.description": "Modelleinstellungen können hier konfiguriert werden.",
+  "settings.models.apiKey.override.label": "API-Schlüssel des Modells überschreiben",
+  "settings.models.apiKey.override.placeholder": "API-Schlüssel des Anbieters verwenden",
+  "settings.models.apiKey.inUse": "Verwendeter API-Schlüssel",
+  "settings.models.delete.confirm": 'Modell "{{name}}" löschen?',
   "settings.agents.title": "Agenten",
   "settings.agents.description": "Agenteneinstellungen können hier konfiguriert werden.",
   "settings.commands.title": "Befehle",

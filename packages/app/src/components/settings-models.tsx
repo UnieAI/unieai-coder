@@ -1,20 +1,24 @@
 import { useFilteredList } from "@opencode-ai/ui/hooks"
 import { ProviderIcon } from "@opencode-ai/ui/provider-icon"
 import { Switch } from "@opencode-ai/ui/switch"
+import { Button } from "@opencode-ai/ui/button"
 import { Icon } from "@opencode-ai/ui/icon"
 import { IconButton } from "@opencode-ai/ui/icon-button"
 import { TextField } from "@opencode-ai/ui/text-field"
 import type { IconName } from "@opencode-ai/ui/icons/provider"
 import { type Component, For, Show } from "solid-js"
+import { useDialog } from "@opencode-ai/ui/context/dialog"
 import { useLanguage } from "@/context/language"
 import { useModels } from "@/context/models"
 import { popularProviders } from "@/hooks/use-providers"
+import { DialogUpdateModels } from "./dialog-update-models"
 
 type ModelItem = ReturnType<ReturnType<typeof useModels>["list"]>[number]
 
 export const SettingsModels: Component = () => {
   const language = useLanguage()
   const models = useModels()
+  const dialog = useDialog()
 
   const list = useFilteredList<ModelItem>({
     items: (_filter) => models.list(),
@@ -103,7 +107,18 @@ export const SettingsModels: Component = () => {
                             <div class="min-w-0">
                               <span class="text-14-regular text-text-strong truncate block">{item.name}</span>
                             </div>
-                            <div class="flex-shrink-0">
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                              <Button
+                                size="small"
+                                variant="ghost"
+                                onClick={() => {
+                                  dialog.show(() => (
+                                    <DialogUpdateModels providerID={item.provider.id} modelID={item.id} />
+                                  ))
+                                }}
+                              >
+                                {language.t("settings.providers.update")}
+                              </Button>
                               <Switch
                                 checked={models.visible(key)}
                                 onChange={(checked) => {

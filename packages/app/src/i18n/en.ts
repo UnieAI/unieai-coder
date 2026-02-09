@@ -96,7 +96,7 @@ export const dict = {
   "dialog.provider.group.other": "Other",
   "dialog.provider.tag.recommended": "Recommended",
   "dialog.provider.unieai.note": "Use UnieAI Agent or an API key to connect",
-  "dialog.provider.opencode.note": "Use OpenCode or an API key to connect",
+  "dialog.provider.opencode.note": "Use UnieAI Agent or an API key to connect",
   "dialog.provider.anthropic.note": "Direct access to Claude models, including Pro and Max",
   "dialog.provider.copilot.note": "Claude models for coding assistance",
   "dialog.provider.openai.note": "GPT models for fast, capable general AI tasks",
@@ -704,6 +704,8 @@ export const dict = {
   "settings.shortcuts.group.prompt": "Prompt",
 
   "settings.providers.title": "Providers",
+
+  "settings.providers.update": "Update info",
   "settings.providers.description": "Provider settings will be configurable here.",
   "settings.providers.section.connected": "Connected providers",
   "settings.providers.connected.empty": "No connected providers",
@@ -714,6 +716,10 @@ export const dict = {
   "settings.providers.tag.other": "Other",
   "settings.models.title": "Models",
   "settings.models.description": "Model settings will be configurable here.",
+  "settings.models.apiKey.override.label": "Model API key override",
+  "settings.models.apiKey.override.placeholder": "Use provider API key",
+  "settings.models.apiKey.inUse": "API key in use",
+  "settings.models.delete.confirm": 'Delete model "{{name}}"?',
   "settings.agents.title": "Agents",
   "settings.agents.description": "Agent settings will be configurable here.",
   "settings.commands.title": "Commands",

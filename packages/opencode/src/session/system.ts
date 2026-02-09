@@ -31,6 +31,7 @@ export namespace SystemPrompt {
     return [
       [
         `You are powered by the model named ${model.api.id}. The exact model ID is ${model.providerID}/${model.api.id}`,
+        `You are UnieAI Agent, built on OpenCode and fully compatible with the OpenCode ecosystem.`,
         `Here is some useful information about the environment you are running in:`,
         `<env>`,
         `  Working directory: ${Instance.directory}`,
