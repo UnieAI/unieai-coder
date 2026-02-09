@@ -12,7 +12,7 @@ export const SettingsCommands: Component = () => {
   const directory = createMemo(() => decode64(params.dir) ?? "")
   const list = createMemo(() => {
     const path = directory()
-    if (!path) return globalSync.data.command ?? []
+    if (!path) return []
     const child = globalSync.child(path)
     return child[0].command ?? []
   })

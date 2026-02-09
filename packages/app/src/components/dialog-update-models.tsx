@@ -45,7 +45,7 @@ export const DialogUpdateModels: Component<Props> = (props) => {
     return filtered.sort((a, b) => a.name.localeCompare(b.name))
   })
 
-  const [edit, setEdit] = createStore<Record<string, { name?: string; key?: string }>>({})
+  const [edit, setEdit] = createStore<Record<string, { name?: string; key?: string } | undefined>>({})
 
   const base = (item: ModelItem) => {
     const config = globalSync.data.config.provider?.[props.providerID]?.models?.[item.id]
@@ -178,7 +178,7 @@ export const DialogUpdateModels: Component<Props> = (props) => {
                           value={nameValue()}
                           onChange={(next) => setEdit(editKey, "name", next)}
                           onBlur={() => void save(item)}
-                          onKeyDown={(event) => {
+                          onKeyDown={(event: KeyboardEvent) => {
                             if (event.key !== "Enter" || event.isComposing) return
                             event.preventDefault()
                             void save(item)
@@ -191,7 +191,7 @@ export const DialogUpdateModels: Component<Props> = (props) => {
                           value={keyValue()}
                           onChange={(next) => setEdit(editKey, "key", next)}
                           onBlur={() => void save(item)}
-                          onKeyDown={(event) => {
+                          onKeyDown={(event: KeyboardEvent) => {
                             if (event.key !== "Enter" || event.isComposing) return
                             event.preventDefault()
                             void save(item)
